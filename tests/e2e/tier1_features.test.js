@@ -71,7 +71,7 @@ test('F1.3: team.json documents team T0010, group lead, members, and postgres ve
   assert.ok(fs.existsSync(teamPath), 'team.json must exist in project root');
   const team = JSON.parse(fs.readFileSync(teamPath, 'utf8'));
   assert.strictEqual(team.team_number, 'T0010', 'Team number must be T0010');
-  assert.strictEqual(team.group_lead.name, 'Ashwin Maurya', 'Lead name must be Ashwin Maurya');
+  assert.strictEqual(team.group_lead.name, 'Arnav Gupta', 'Lead name must be Arnav Gupta');
   assert.strictEqual(team.members.length, 4, 'Must have 4 registered team members');
   assert.strictEqual(team.postgres_version, '16', 'Target DBMS version must be PostgreSQL 16');
 });

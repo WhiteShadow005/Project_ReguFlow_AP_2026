@@ -15,7 +15,7 @@ We are adhering to a strict **modular isolation architecture** with **zero exter
 
 ## 👥 Contributor Assignments & Module Boundaries
 
-### 🔹 Member 1: Ashwin Maurya (@ashwincraft80 — Group Lead)
+### 🔹 Member 1: Arnav Gupta (@WhiteShadow005 — Group Lead)
 - **Assigned Module**: Core HTTP Service Gateway, Route Dispatcher, Web UI Dashboard, Project Config.
 - **Git Branch**: `feature/member-1-core-gateway`
 - **Authorized Files**:

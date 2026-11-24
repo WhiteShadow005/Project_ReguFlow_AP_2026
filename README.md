@@ -27,9 +27,9 @@ Industrial manufacturing produces millions of metric tons of mineral, chemical, 
 | Attribute | Details |
 |---|---|
 | **Team Number** | `T0010` |
-| **Group Lead** | **Ashwin Maurya** (Enrollment: `2501010099`, GitHub: [`WhiteShadow005`](https://github.com/WhiteShadow005)) |
-| **Member 1 (Lead)** | Ashwin Maurya (`2501010099`) — Core Service, Gateway, Domain Schemas & Matchmaking |
-| **Member 2** | Arnav Gupta (`2501010080`, GitHub: [`WhiteShadow005`](https://github.com/WhiteShadow005)) — Logistics Optimization, Deal State Machine & ESG Impact Engine |
+| **Group Lead** | **Arnav Gupta** (Enrollment: `2501010080`, GitHub: [`WhiteShadow005`](https://github.com/WhiteShadow005)) |
+| **Member 1 (Lead)** | Arnav Gupta (`2501010080`, GitHub: [`WhiteShadow005`](https://github.com/WhiteShadow005)) — Group Lead, Architecture & Core Platform |
+| **Member 2** | Ashwin Maurya (`2501010099`, GitHub: [`ashwincraft80`](https://github.com/ashwincraft80)) — Logistics Optimization, Deal State Machine & ESG Impact Engine |
 | **Member 3** | Shaurya Pratap Singh (`2501010591`, GitHub: [`sps-exe`](https://github.com/sps-exe)) — Geolocation & Spatial Indexing |
 | **Member 4** | Yashvardhan Mundhra (`2501010527`) — ESG Analytics & Impact Accounting |
 | **Target DBMS Engine** | PostgreSQL 16 (Dual ANSI SQL / SQLite 3.38+ compatible) |
@@ -233,7 +233,7 @@ node --test tests/e2e/*.test.js
 ```
 
 ### Verification & Lead Sign-off
-- **Lead Sign-off**: Ashwin Maurya (Lead / Member 1)
+- **Lead Sign-off**: Arnav Gupta (Lead / Member 1)
 - **Suite Status**: All 184 tests across 12 suites passed (100% passing, 0 failures, 0 skipped).
 - **Core Engine Verification**:
   - Algorithmic matchmaking, WGS84 spherical Haversine proximity calculations, and spatial bounding box pruning verified.

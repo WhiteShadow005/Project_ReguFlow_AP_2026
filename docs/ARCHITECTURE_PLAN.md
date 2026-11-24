@@ -37,7 +37,7 @@ ReguFlow is structured around three core design tenets:
 
 To eliminate Git merge conflicts during concurrent development, all 4 contributors operate within non-overlapping directory trees:
 
-### Contributor 1: Ashwin Maurya (`@ashwincraft80` — Group Lead)
+### Contributor 1: Arnav Gupta (`@WhiteShadow005` — Group Lead)
 - **Assigned Module**: Core HTTP Service Gateway, Routing, Administrative Frontend Dashboard, Project Configuration.
 - **Dedicated File Boundaries**:
   - `src/server.js` (HTTP server bootstrap, graceful shutdown, request dispatcher)

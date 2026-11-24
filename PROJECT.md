@@ -21,11 +21,11 @@ The system adopts an explainable, zero-external-dependency modular architecture 
 ```
 
 ### Team 0010 Contributor Boundaries & Directory Ownership
-1. **Member 1 (Ashwin Maurya / ashwincraft80 — Group Lead)**:
+1. **Member 1 (Arnav Gupta / WhiteShadow005 — Group Lead)**:
    - Module: Core Service, HTTP / REST API Gateway, Frontend UI Dashboard, Project Config.
    - Files: `src/server.js`, `src/routes/api.js`, `public/*`, `package.json`, `README.md`.
    - Branch: `feature/member-1-core-gateway` | Commit prefix: `feat(core):`, `feat(gateway):`, `feat(ui):`.
-2. **Member 2 (Arnav Gupta / WhiteShadow005 — Repo Owner)**:
+2. **Member 2 (Ashwin Maurya / ashwincraft80 — Logistics & State Machine)**:
    - Module: Enterprise & Filing Lifecycle Management, Statutory Policies.
    - Files: `src/modules/enterprises/`, `src/modules/filings/`, `src/rules/`.
    - Branch: `feature/member-2-rules-engine` | Commit prefix: `feat(enterprise):`, `feat(filing):`, `feat(rules):`.

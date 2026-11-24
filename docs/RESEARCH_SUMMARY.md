@@ -4,10 +4,10 @@
 **Project Name**: ReguFlow (Automated Statutory Regulatory Workflow Platform)  
 **Team Identification**: Team T0010  
 **Authors**:
-- Ashwin Maurya (`ashwincraft80`) — Group Lead / Core Service & Gateway Architect
-- Arnav Gupta (`WhiteShadow005`) — Repository Owner / Lifecycle & Policy Specialist
+- Arnav Gupta (`WhiteShadow005`) — Group Lead / Repository Owner / Core Architecture
+- Ashwin Maurya (`ashwincraft80`) — Core Service & Gateway Architect
 - Shaurya Pratap Singh (`sps-exe`) — Local Engineering Lead / DBMS & Rules Engine Architect
-- Yashvardhan Mundhra — Workflow & Audit Ledger Specialist
+- Yashvardhan Mundhra (`Marwadi-me`) — Workflow & Audit Ledger Specialist
 
 ---
 
@@ -57,16 +57,16 @@ To maximize parallel engineering velocity and maintain strict code separation, T
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                            Team T0010 Structure                            │
 ├────────────────────────┬────────────────────────────────────────────────────┤
-│ Member 1 (Lead)        │ Ashwin Maurya (@ashwincraft80)                     │
-│ Domain Ownership       │ Core Service Gateway, REST API Routing, Web UI     │
+│ Member 1 (Lead)        │ Arnav Gupta (@WhiteShadow005)                      │
+│ Domain Ownership       │ Group Lead, Core Gateway, REST API Routing, Web UI │
 ├────────────────────────┼────────────────────────────────────────────────────┤
-│ Member 2 (Repo Owner)  │ Arnav Gupta (@WhiteShadow005)                      │
+│ Member 2               │ Ashwin Maurya (@ashwincraft80)                     │
 │ Domain Ownership       │ Enterprise Lifecycle, Statutory Policy Definitions │
 ├────────────────────────┼────────────────────────────────────────────────────┤
 │ Member 3 (Local Lead)  │ Shaurya Pratap Singh (@sps-exe)                    │
 │ Domain Ownership       │ Rules Evaluation Engine, DBMS Architecture (CP1/2) │
 ├────────────────────────┼────────────────────────────────────────────────────┤
-│ Member 4               │ Yashvardhan Mundhra                                │
+│ Member 4               │ Yashvardhan Mundhra (@Marwadi-me)                  │
 │ Domain Ownership       │ Officer Review Workflow, Audit Ledger, CP3/CP4     │
 └────────────────────────┴────────────────────────────────────────────────────┘
 ```
