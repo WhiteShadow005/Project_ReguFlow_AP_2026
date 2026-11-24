@@ -1,7 +1,9 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const { connectDB, getDbStatus } = require('./config/db');
+const memoryStore = require('./config/memoryStore');
 
 // Route imports
 const dealRoutes = require('./routes/deal.routes');
@@ -20,6 +22,9 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json());
+
+// Serve static frontend assets from public directory
+app.use(express.static(path.join(__dirname, '../public')));
 
 // Request logging
 app.use((req, res, next) => {
@@ -40,6 +45,19 @@ app.use('/api/match', matchRoutes);
 app.use('/api/companies', companyRoutes);
 app.use('/api/listings', listingRoutes);
 
+// 1-Click Seed Demo Data API
+app.post('/api/seed', (req, res) => {
+  try {
+    memoryStore.reset();
+    return res.status(200).json({
+      success: true,
+      message: 'SymbioLink demo scenario reset successfully to baseline state'
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // System Health & Diagnostics
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -54,18 +72,23 @@ app.get('/api/health', (req, res) => {
       impactCertificate: '/api/impact/certificate/:dealId',
       matchmaking: '/api/match/:listingId',
       companies: '/api/companies',
-      listings: '/api/listings'
+      listings: '/api/listings',
+      seed: '/api/seed'
     }
   });
 });
 
-// Root welcome route
+// Root route: serve frontend application dashboard
 app.get('/', (req, res) => {
-  res.json({
-    message: 'SymbioLink B2B Industrial Resource Exchange API',
-    version: '1.0.0',
-    documentation: '/api/health'
-  });
+  res.sendFile(path.join(__dirname, '../public/index.html'));
+});
+
+// Non-API fallback to SPA index
+app.use((req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api')) {
+    return res.sendFile(path.join(__dirname, '../public/index.html'));
+  }
+  next();
 });
 
 // 404 handler

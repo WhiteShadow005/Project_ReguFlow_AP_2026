@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReguFlow | Industrial Byproduct Exchange & ESG Impact Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            slate: {
+              850: '#151e2e',
+              950: '#0b1120'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbars and styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .gradient-border {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.4), rgba(59, 130, 246, 0.4));
+      padding: 1px;
+      border-radius: 0.75rem;
+    }
+    .glow-emerald {
+      box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.25);
+    }
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .animate-pulse-subtle {
+      animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header / Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo & Branding -->
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xl font-bold tracking-tight text-white">Regu<span class="text-emerald-400">Flow</span></span>
+              <span class="px-2 py-0.5 text-xs font-semibold bg-emerald-500/20 text-emerald-300 rounded-full border border-emerald-500/30">SymbioLink B2B</span>
+            </div>
+            <p class="text-xs text-slate-400 hidden sm:block">Industrial Byproduct Matching & ESG Impact Engine</p>
+          </div>
+        </div>
+
+        <!-- Center: Company Switcher (Role Toggle) -->
+        <div class="flex items-center space-x-3">
+          <div class="flex items-center bg-slate-800/80 rounded-lg p-1 border border-slate-700">
+            <span class="text-xs text-slate-400 px-2 font-medium hidden md:inline">Company Perspective:</span>
+            <select id="companySelector" class="bg-slate-900 text-slate-200 text-xs sm:text-sm font-semibold rounded-md px-3 py-1.5 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+              <option value="">🌐 Platform Admin (All Companies)</option>
+              <option value="comp_tata_steel" selected>🏢 Tata Steel (Jamshedpur)</option>
+              <option value="comp_prism_cement">🏭 Prism Green Cement (Chaibasa)</option>
+              <option value="comp_ntpc_power">⚡ NTPC Super Thermal (Ramagundam)</option>
+              <option value="comp_ultratech_cement">🏗️ UltraTech Cement (Awarpur)</option>
+              <option value="comp_ril_hazira">🧪 Reliance Petrochem (Hazira)</option>
+              <option value="comp_ecoplast_regrind">♻️ EcoPlast Circular Recyclers</option>
+              <option value="comp_aarti_ind">🔬 Aarti Industries (Dahej)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Right: Actions & Server Status -->
+        <div class="flex items-center space-x-2 sm:space-x-3">
+          <!-- Live API Status Indicator -->
+          <div class="flex items-center space-x-2 px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/60 text-xs text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="hidden lg:inline font-mono">API: Online</span>
+          </div>
+
+          <!-- 1-Click Seed Demo Data Button -->
+          <button id="btnSeedDemo" title="Reset/Seed Demo Scenario" class="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
+            <span class="hidden sm:inline">Seed Demo</span>
+          </button>
+
+          <!-- Post Listing Button -->
+          <button id="btnOpenNewListing" class="flex items-center space-x-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-700/20 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Post Byproduct</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- High-Impact Live ESG Aggregate KPI Bar -->
+  <section class="border-b border-slate-800/80 bg-slate-900/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        
+        <!-- Metric 1: Waste Diverted -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden group hover:border-emerald-500/40 transition">
+          <div class="absolute -right-3 -top-3 w-16 h-16 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Total Waste Diverted</span>
+            <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline space-x-1">
+            <span id="kpiWasteDiverted" class="text-2xl font-extrabold text-white tracking-tight">1,420.5</span>
+            <span class="text-xs font-semibold text-emerald-400">Tonnes</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-500 flex items-center justify-between">
+            <span>Landfill Saved: <strong id="kpiLandfillVol" class="text-slate-300">1,388.8 m³</strong></span>
+            <span class="text-emerald-400 font-medium">100% Circular</span>
+          </div>
+        </div>
+
+        <!-- Metric 2: Net CO2e Avoided -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden group hover:border-teal-500/40 transition">
+          <div class="absolute -right-3 -top-3 w-16 h-16 bg-teal-500/10 rounded-full blur-xl group-hover:bg-teal-500/20 transition"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Net CO₂e Abated</span>
+            <span class="p-1.5 rounded-lg bg-teal-500/10 text-teal-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline space-x-1">
+            <span id="kpiCo2Avoided" class="text-2xl font-extrabold text-white tracking-tight">1,184.2</span>
+            <span class="text-xs font-semibold text-teal-400">t CO₂e</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-500 flex items-center justify-between">
+            <span>Trees Equiv: <strong id="kpiTrees" class="text-slate-300">54,395</strong></span>
+            <span class="text-teal-400 font-medium">Scope 3 Certified</span>
+          </div>
+        </div>
+
+        <!-- Metric 3: Water Saved -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden group hover:border-sky-500/40 transition">
+          <div class="absolute -right-3 -top-3 w-16 h-16 bg-sky-500/10 rounded-full blur-xl group-hover:bg-sky-500/20 transition"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Industrial Water Saved</span>
+            <span class="p-1.5 rounded-lg bg-sky-500/10 text-sky-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline space-x-1">
+            <span id="kpiWaterSaved" class="text-2xl font-extrabold text-white tracking-tight">450,000</span>
+            <span class="text-xs font-semibold text-sky-400">Litres</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-500 flex items-center justify-between">
+            <span>Solvents Recovery</span>
+            <span class="text-sky-400 font-medium">Conserved</span>
+          </div>
+        </div>
+
+        <!-- Metric 4: Economic Surplus -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden group hover:border-amber-500/40 transition">
+          <div class="absolute -right-3 -top-3 w-16 h-16 bg-amber-500/10 rounded-full blur-xl group-hover:bg-amber-500/20 transition"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Economic Value Created</span>
+            <span class="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 font-bold">₹</span>
+          </div>
+          <div class="mt-2 flex items-baseline space-x-1">
+            <span class="text-lg font-bold text-amber-400">₹</span>
+            <span id="kpiEconomicSavings" class="text-2xl font-extrabold text-white tracking-tight">28.4</span>
+            <span class="text-xs font-semibold text-amber-400">Lakhs</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-500 flex items-center justify-between">
+            <span>Virgin Raw Material Displaced</span>
+            <span class="text-amber-400 font-medium">B2B Margin</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Primary Tab Navigation -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <div class="flex border-b border-slate-800 space-x-4 sm:space-x-8 text-sm font-semibold">
+      <button class="nav-tab active-tab pb-3 border-b-2 border-emerald-500 text-emerald-400 flex items-center space-x-2" data-tab="tabMarketplace">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+        <span>Marketplace Board</span>
+        <span id="badgeListingsCount" class="px-2 py-0.5 text-xs rounded-full bg-slate-800 text-slate-300">5</span>
+      </button>
+
+      <button class="nav-tab pb-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center space-x-2 transition" data-tab="tabDeals">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+        <span>B2B Exchange & Logistics</span>
+        <span id="badgeDealsCount" class="px-2 py-0.5 text-xs rounded-full bg-slate-800 text-slate-300">5</span>
+      </button>
+
+      <button class="nav-tab pb-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center space-x-2 transition" data-tab="tabAnalytics">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+        <span>ESG Analytics & Compliance</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================================= -->
+    <!-- TAB 1: MARKETPLACE BOARD -->
+    <!-- ========================================================================= -->
+    <div id="tabMarketplace" class="tab-pane space-y-6">
+      
+      <!-- Marketplace Filter Toolbar -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-900/60 border border-slate-800/80 p-3.5 rounded-xl">
+        
+        <!-- Type Pill Filter (Supply vs Demand) -->
+        <div class="flex items-center space-x-1 bg-slate-800/80 p-1 rounded-lg">
+          <button class="filter-type-btn px-3 py-1.5 text-xs font-semibold rounded-md bg-emerald-600 text-white shadow" data-type="ALL">All Items</button>
+          <button class="filter-type-btn px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white" data-type="SUPPLY">🟢 Byproduct Surplus</button>
+          <button class="filter-type-btn px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white" data-type="DEMAND">🔵 Material Demands</button>
+        </div>
+
+        <!-- Category Dropdown & Search -->
+        <div class="flex items-center space-x-2">
+          <select id="filterCategory" class="bg-slate-800 text-slate-300 text-xs font-medium rounded-lg px-3 py-2 border border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+            <option value="">All Categories</option>
+            <option value="Industrial Slag">Industrial Slag</option>
+            <option value="Fly Ash">Fly Ash</option>
+            <option value="Polymers/Scrap">Polymers / Scrap</option>
+            <option value="Chemical Solvents">Chemical Solvents</option>
+          </select>
+
+          <div class="relative">
+            <input id="inputSearchMarket" type="text" placeholder="Search byproducts, materials..." class="bg-slate-800 text-slate-200 text-xs rounded-lg pl-8 pr-3 py-2 border border-slate-700 w-48 sm:w-64 focus:outline-none focus:ring-1 focus:ring-emerald-500 placeholder-slate-500">
+            <svg class="w-4 h-4 text-slate-500 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Marketplace Listings Grid -->
+      <div id="listingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Dynamic Cards Injected via app.js -->
+        <div class="col-span-full py-12 text-center text-slate-500">
+          <div class="animate-spin w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full mx-auto mb-3"></div>
+          <p>Loading circular marketplace listings...</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 2: B2B EXCHANGE & LOGISTICS STATE MACHINE -->
+    <!-- ========================================================================= -->
+    <div id="tabDeals" class="tab-pane hidden space-y-6">
+      
+      <!-- Exchange Header Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 border border-slate-800 p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center space-x-2">
+            <h2 class="text-lg font-bold text-white">B2B Exchange Logistics & Custody Transfer</h2>
+            <span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 rounded-md border border-emerald-500/30">Deterministic State Machine</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">End-to-end audit: Initiated ➔ Terms & Escrow Handshake ➔ Logistics Haulage ➔ Weighbridge Verified & Digital Stamp</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button id="btnRefreshDeals" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition">
+            🔄 Refresh Deals
+          </button>
+        </div>
+      </div>
+
+      <!-- Deals State Machine Workflow Visual Guide -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800/80 flex items-center space-x-3">
+          <div class="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold">1</div>
+          <div>
+            <div class="font-semibold text-slate-200">INITIATED</div>
+            <div class="text-[10px] text-slate-400">Match created, terms drafting</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800/80 flex items-center space-x-3">
+          <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">2</div>
+          <div>
+            <div class="font-semibold text-slate-200">IN_NEGOTIATION</div>
+            <div class="text-[10px] text-slate-400">Escrow locked, carrier ready</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800/80 flex items-center space-x-3">
+          <div class="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">3</div>
+          <div>
+            <div class="font-semibold text-slate-200">LOGISTICS_DISPATCHED</div>
+            <div class="text-[10px] text-slate-400">Gate pass stamped, in transit</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800/80 flex items-center space-x-3">
+          <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">4</div>
+          <div>
+            <div class="font-semibold text-slate-200">DELIVERED_VERIFIED</div>
+            <div class="text-[10px] text-slate-400">Weighbridge slip & SHA-256</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deals List Container -->
+      <div id="dealsList" class="space-y-4">
+        <!-- Dynamically injected deal cards -->
+        <div class="py-12 text-center text-slate-500">
+          <div class="animate-spin w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full mx-auto mb-3"></div>
+          <p>Loading active and verified B2B resource deals...</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 3: ESG ANALYTICS & COMPLIANCE -->
+    <!-- ========================================================================= -->
+    <div id="tabAnalytics" class="tab-pane hidden space-y-6">
+      
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white tracking-tight">Environmental Impact & Scope 3 Decarbonization Ledger</h2>
+          <p class="text-xs text-slate-400 mt-1">Benchmarked against Ministry of Steel, Central Electricity Authority (CEA), and SEBI BRSR Core Standards</p>
+        </div>
+        <button id="btnPrintReport" onclick="window.print()" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center space-x-1.5 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+          <span>Print / Export Audit</span>
+        </button>
+      </div>
+
+      <!-- Analytics Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Chart 1: Material Category Breakdown -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-200">Material Diverted Distribution</h3>
+              <p class="text-xs text-slate-400">Share of tonnage by industrial byproduct category</p>
+            </div>
+            <span class="text-xs font-semibold px-2 py-0.5 bg-emerald-500/10 text-emerald-400 rounded">Tonnes</span>
+          </div>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="chartMaterialBreakdown"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: CO2e Avoidance Trajectory -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-200">Emissions Abatement Trajectory (2026)</h3>
+              <p class="text-xs text-slate-400">Cumulative CO₂e abated via circular symbiosis</p>
+            </div>
+            <span class="text-xs font-semibold px-2 py-0.5 bg-teal-500/10 text-teal-400 rounded">t CO₂e</span>
+          </div>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="chartTimeline"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ESG Benchmark Reference Standards Table -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 overflow-hidden">
+        <h3 class="text-sm font-bold text-slate-200 mb-1">Standardized ESG Abatement Factors (CII / CPCB Benchmarks)</h3>
+        <p class="text-xs text-slate-400 mb-4">Deterministic carbon emission offsets per metric tonne of virgin raw material displaced by industrial byproducts</p>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-800/80 text-slate-400 font-semibold border-b border-slate-700">
+              <tr>
+                <th class="py-2.5 px-3">Byproduct Category</th>
+                <th class="py-2.5 px-3">Displaced Virgin Material</th>
+                <th class="py-2.5 px-3">Abatement Factor</th>
+                <th class="py-2.5 px-3">Water Conserved</th>
+                <th class="py-2.5 px-3">Economic Benchmark</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-emerald-400">Blast Furnace Slag / GGBS</td>
+                <td class="py-2.5 px-3">Portland Clinker</td>
+                <td class="py-2.5 px-3 font-mono">800 kg CO₂e / Tonne</td>
+                <td class="py-2.5 px-3">Minimal</td>
+                <td class="py-2.5 px-3">₹2,000 / Tonne displaced</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-emerald-400">Fly Ash (Class F / C)</td>
+                <td class="py-2.5 px-3">Ordinary Portland Cement</td>
+                <td class="py-2.5 px-3 font-mono">800 kg CO₂e / Tonne</td>
+                <td class="py-2.5 px-3">Minimal</td>
+                <td class="py-2.5 px-3">₹1,800 / Tonne displaced</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-emerald-400">Recycled Ferrous Scrap</td>
+                <td class="py-2.5 px-3">Virgin Blast Furnace Iron Ore</td>
+                <td class="py-2.5 px-3 font-mono">1,400 kg CO₂e / Tonne</td>
+                <td class="py-2.5 px-3">1,800 L / Tonne</td>
+                <td class="py-2.5 px-3">₹28,000 / Tonne displaced</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-emerald-400">Post-Industrial Polymers (HDPE/PP)</td>
+                <td class="py-2.5 px-3">Virgin Petroleum Resin</td>
+                <td class="py-2.5 px-3 font-mono">1,500 kg CO₂e / Tonne</td>
+                <td class="py-2.5 px-3">Minimal</td>
+                <td class="py-2.5 px-3">₹65,000 / Tonne displaced</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-emerald-400">Spent Solvents / Thinners</td>
+                <td class="py-2.5 px-3">Virgin Organic Solvents</td>
+                <td class="py-2.5 px-3 font-mono">650 kg CO₂e / Tonne</td>
+                <td class="py-2.5 px-3 font-mono text-sky-400">1,200 Litres / Tonne</td>
+                <td class="py-2.5 px-3">₹45,000 / Tonne displaced</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: ALGORITHMIC MATCHMAKING DRAWER/MODAL ("⚡ Find Circular Matches") -->
+  <!-- ========================================================================= -->
+  <div id="modalMatchmaker" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 bg-slate-850 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Algorithmic Matchmaker Engine</h3>
+            <p id="matchTargetTitle" class="text-xs text-slate-400">Evaluating pairing synergies for listing...</p>
+          </div>
+        </div>
+        <button id="btnCloseMatchmaker" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Target Listing Info Bar -->
+      <div id="matchTargetDetails" class="px-5 py-3 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between text-xs text-slate-300">
+        <!-- Target summary injected here -->
+      </div>
+
+      <!-- Matches Content List -->
+      <div id="matchesContainer" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Dynamic match cards injected -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 border-t border-slate-800 bg-slate-850 flex items-center justify-between text-xs text-slate-500">
+        <span>Deterministic Multi-Attribute Model (Material 40% + Distance 35% + Volume 25%)</span>
+        <button id="btnCloseMatchmakerBtn" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: SEBI BRSR GREEN COMPLIANCE CERTIFICATE MODAL -->
+  <!-- ========================================================================= -->
+  <div id="modalCertificate" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 border-4 border-emerald-700/80 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      
+      <!-- Certificate Header -->
+      <div class="p-6 bg-slate-50 border-b border-slate-200 text-center relative">
+        <button id="btnCloseCertificate" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+        <div class="flex items-center justify-center space-x-2 mb-1">
+          <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">₹</span>
+          <span class="text-xs font-bold tracking-widest uppercase text-emerald-800">Government of India / SEBI BRSR Core</span>
+        </div>
+        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">CERTIFICATE OF CIRCULAR RESOURCE TRANSFER</h2>
+        <p class="text-xs text-slate-500 mt-1">Scope 3 Emission Offset & Landfill Avoidance Certification (Form BRSR-CE-2026)</p>
+        <div class="mt-2 inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-mono font-bold" id="certBadgeNumber">
+          BRSR-2026-1042-CERT
+        </div>
+      </div>
+
+      <!-- Certificate Body -->
+      <div id="certBodyContent" class="p-6 overflow-y-auto space-y-5 text-xs text-slate-700">
+        <!-- Injected dynamically -->
+      </div>
+
+      <!-- Certificate Action Buttons -->
+      <div class="p-4 bg-slate-100 border-t border-slate-200 flex items-center justify-between">
+        <span class="text-[11px] text-slate-500 font-mono" id="certSealHash">Digital Stamp: sha256:...</span>
+        <div class="flex items-center space-x-2">
+          <button onclick="window.print()" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center space-x-1.5 shadow transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            <span>Print Certificate</span>
+          </button>
+          <button id="btnCloseCertModal" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700">Close</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: POST NEW BYPRODUCT LISTING MODAL -->
+  <!-- ========================================================================= -->
+  <div id="modalNewListing" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Post Circular Resource Listing</h3>
+        <button id="btnCloseNewListing" class="text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <form id="formNewListing" class="p-5 space-y-4 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Listing Type</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center space-x-2 bg-slate-800 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
+              <input type="radio" name="listingType" value="SUPPLY" checked class="text-emerald-500 focus:ring-emerald-500">
+              <span class="text-slate-200 font-semibold">🟢 Byproduct Surplus (Supply)</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-slate-800 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
+              <input type="radio" name="listingType" value="DEMAND" class="text-emerald-500 focus:ring-emerald-500">
+              <span class="text-slate-200 font-semibold">🔵 Material Need (Demand)</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Listing Title</label>
+          <input id="inputTitle" type="text" required placeholder="e.g. Granulated Blast Furnace Slag Grade 1" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Material Name</label>
+            <input id="inputMaterial" type="text" required placeholder="e.g. Blast Furnace Slag" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Category</label>
+            <select id="inputCategory" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+              <option value="Industrial Slag">Industrial Slag</option>
+              <option value="Fly Ash">Fly Ash</option>
+              <option value="Polymers/Scrap">Polymers / Scrap</option>
+              <option value="Chemical Solvents">Chemical Solvents</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Quantity (Tons)</label>
+            <input id="inputQuantity" type="number" min="1" required value="250" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Price / Ton (₹)</label>
+            <input id="inputPrice" type="number" min="0" required value="750" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Frequency</label>
+            <select id="inputFrequency" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+              <option value="CONTINUOUS">Continuous</option>
+              <option value="MONTHLY_BATCH">Monthly</option>
+              <option value="ONE_TIME">One Time</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end space-x-2">
+          <button type="button" id="btnCancelListing" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg shadow-md shadow-emerald-700/20">Publish Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Client Application Logic Script -->
+  <script src="/app.js"></script>
+</body>
+</html>
